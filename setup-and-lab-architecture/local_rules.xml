@@ -81,7 +81,8 @@
     </mitre>
   </rule>
 
-  <!-- Attack 12: SMB lateral movement / failed network logon (MITRE T1021.002, T1135) -->
+  <!-- Attack 12: Attempted SMB access / failed network logon (Event 4625, Type 3 — no successful logon observed) -->
+  <!-- Note: Description matches deployed rule text in Phase 2/3 alerts.json -->
   <rule id="100110" level="10">
     <if_sid>60122</if_sid>
     <field name="win.eventdata.logonType">^3$</field>

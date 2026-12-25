@@ -71,7 +71,7 @@ flowchart LR
 | `100105` | `67027` (`4688`) | **10** | `T1136.001` | `net`/`net1 user ... /add` (Attack 9) |
 | `100106` | Sysmon EID `13` | **12** | `T1547.001` | Registry Run-key persistence (Attack 10) |
 | `100109` | `67027` (`4688`) | **12** | `T1105` | `certutil.exe` HTTP download (Attack 11b) |
-| `100110` | `60122` (`4625`) | **10** | `T1021.002`, `T1135` | Failed SMB network logon Type `3` (Attack 12) |
+| `100110` | `60122` (`4625`) | **10** | `T1021.002` *(attempted)*, `T1135` | Failed SMB network logon Type `3` (Attack 12 — no successful logon) |
 
 ### Suricata NIDS Signatures ([`suricata-local.rules`](suricata-local.rules))
 
