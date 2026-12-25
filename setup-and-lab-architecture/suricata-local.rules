@@ -1,0 +1,13 @@
+# ==============================================================================
+# Wazuh SOC Homelab — Phase 3 Custom Suricata NIDS Signatures
+# Sensor:   kali-attacker (192.168.100.204) | Suricata v8.0.9 (AF_PACKET IDS)
+# Deploy:   /etc/suricata/rules/local.rules
+# Config:   HOME_NET: "[192.168.100.0/24]" | eve-log -> /var/log/suricata/eve.json
+# Validate: sudo suricata -T -c /etc/suricata/suricata.yaml -v
+# ==============================================================================
+
+# Attack 12 (Network Layer): Nmap SMB port 445 SYN scan
+alert tcp 192.168.100.204 any -> 192.168.100.81 445 (msg:"SOC-LAB Nmap SMB Port 445 Scan Detected"; flags:S; threshold:type limit, track by_src, count 1, seconds 30; sid:1000001; rev:1;)
+
+# Attack 11a (Network Layer): HTTP C2 beacon GET /beacon
+alert http 192.168.100.81 any -> 192.168.100.204 80 (msg:"SOC-LAB HTTP C2 Beacon GET /beacon Detected"; http.method; content:"GET"; http.uri; content:"/beacon"; threshold:type limit, track by_src, count 1, seconds 10; sid:1000002; rev:1;)

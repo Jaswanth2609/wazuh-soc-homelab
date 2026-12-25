@@ -23,7 +23,18 @@ sudo WAZUH_MANAGER="192.168.100.179" apt-get install -y wazuh-agent
 # NOTE: Wait for wazuh-syscheckd to finish its initial baseline scan after
 #       restarting wazuh-agent before testing real-time inotify alerts.
 
-# Step 5: Enable, start, and verify the agent
+# Step 5: (Phase 3) Suricata v8.0.9 NIDS log forwarding
+#   1. Install Suricata and configure HOME_NET: "[192.168.100.0/24]" in /etc/suricata/suricata.yaml
+#   2. Copy suricata-local.rules to /etc/suricata/rules/local.rules and validate:
+#      sudo suricata -T -c /etc/suricata/suricata.yaml -v
+#      sudo systemctl enable --now suricata
+#   3. Inside /var/ossec/etc/ossec.conf (within the single <ossec_config> block), add:
+#      <localfile>
+#        <log_format>json</log_format>
+#        <location>/var/log/suricata/eve.json</location>
+#      </localfile>
+
+# Step 6: Enable, start, and verify the agent
 sudo systemctl daemon-reload
 sudo systemctl enable wazuh-agent
 sudo systemctl start wazuh-agent

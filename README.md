@@ -1,21 +1,41 @@
-# Wazuh SOC Homelab — Phase 1 & Phase 2
+# Wazuh SOC Homelab (Phase 1–3)
 
-**An end-to-end Security Operations Center (SOC) homelab using Wazuh SIEM/XDR, Sysmon, real-time FIM, and custom detection rules to simulate, detect, and remediate 12 MITRE ATT&CK techniques across Linux and Windows endpoints.**
+**An isolated QEMU/KVM Security Operations Center (SOC) homelab combining host telemetry (Windows EventChannel, Sysmon, real-time FIM) and network IDS (Suricata v8.0.9) inside Wazuh v4.14.8.**
 
 ![Wazuh](https://img.shields.io/badge/Wazuh-4.14.8-3C91E6?style=for-the-badge&logo=wazuh&logoColor=white)
-![Kali Linux](https://img.shields.io/badge/Kali_Linux-Attacker-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
+![Suricata](https://img.shields.io/badge/Suricata-8.0.9_NIDS-E6522C?style=for-the-badge)
+![Kali Linux](https://img.shields.io/badge/Kali_Linux-Attacker_%2B_Sensor-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)
 ![Windows 10](https://img.shields.io/badge/Windows_10-Victim-0078D4?style=for-the-badge&logo=windows&logoColor=white)
-![QEMU/KVM](https://img.shields.io/badge/QEMU%2FKVM-Hypervisor-FF6600?style=for-the-badge&logo=qemu&logoColor=white)
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-Mapped-E34F26?style=for-the-badge)
-![Coverage](https://img.shields.io/badge/Coverage-11%2F12_(91.7%25)-2EA043?style=for-the-badge)
 
 ---
 
-## Featured Detection — Ingress Tool Transfer via `certutil.exe` (Attack 11b)
+## Featured Phase 3 Result — Suricata NIDS Correlated in Wazuh (`Rule 86601`)
 
-> Custom Rule `100109` (Level `12`, MITRE `T1105`) flagging LOLBin HTTP payload downloads in real time from `win10-victim`.
+> Suricata `v8.0.9` signatures `sid:1000001` (Attack 12 Nmap SMB `:445` scan) and `sid:1000002` (Attack 11a HTTP C2 `GET /beacon`) forwarded via `eve.json` and surfaced live in Wazuh Threat Hunting.
 
-![Ingress Tool Transfer detection — Rule 100109 on Wazuh dashboard](screenshots/attack11-dashboard-rule-100109.png)
+![Suricata Rule 86601 alerts in Wazuh Dashboard](screenshots/phase3-suricata-dashboard-rule-86601.png)
+
+---
+
+## Coverage Snapshot
+
+| Layer | Coverage | Highlights |
+| :--- | :---: | :--- |
+| **Host Telemetry** (Phase 1–2) | **11 / 12** (`91.7%`) | SSH/RDP brute force, Mimikatz (`100100`/`100101`), EICAR FIM, encoded PowerShell (`100103`), `schtasks` (`100104`), crontab FIM (`550`), local account (`100105`), Run-key Sysmon `13` (`100106`), `certutil` (`100109`), SMB `4625` (`100110`) |
+| **Network IDS** (Phase 3) | **2 / 2** SIDs verified | Suricata `v8.0.9` `eve.json` → Rule `86601`: closes Attack 11a HTTP C2 beacon gap (`sid:1000002`) + adds Attack 12 SMB scan wire detection (`sid:1000001`) |
+
+---
+
+## Architecture Overview
+
+```text
+win10-victim (192.168.100.81)  ──► Event 4688/4720/4625, Sysmon (1/3/13), FIM ──┐
+                                                                                 ├──► bercht-2009 (192.168.100.179)
+kali-attacker (192.168.100.204) ──► FIM (/etc/crontab) + Suricata eve.json    ──┘    Wazuh v4.14.8 (1514/tcp)
+```
+
+Full Mermaid diagram, VM specs, and rule tables: **[`setup-and-lab-architecture/architecture.md`](setup-and-lab-architecture/architecture.md)**.
 
 ---
 
@@ -23,59 +43,31 @@
 
 ```text
 wazuh-soc-homelab/
-├── README.md                              # Project overview & quick navigation
+├── README.md                              # Overview & coverage snapshot
+├── report/
+│   └── report.md                          # Full Phase 1–3 report, IR walkthrough, triage & limitations
+├── setup-and-lab-architecture/
+│   ├── architecture.md                    # Mermaid diagram, VM inventory & rules reference
+│   ├── local_rules.xml                    # Custom Wazuh rules (100100–100110)
+│   ├── suricata-local.rules               # Custom Suricata NIDS signatures (sid:1000001–1000002)
+│   ├── wazuh-server.sh                    # Wazuh server setup & validation
+│   ├── windows-agent.ps1                  # Windows agent, 4688 & Sysmon config
+│   └── kali-agent.sh                      # Kali agent, real-time FIM & Suricata eve.json ingestion
 ├── attacks/                               # Reproducible attack scripts (Attacks 1–12)
-│   ├── 01_ssh_bruteforce.sh
-│   ├── 02_nmap_scan.sh
-│   ├── 03_rdp_bruteforce.sh
-│   ├── 04_mimikatz_commands.txt           # Remediated in Phase 2 (Rules 100100/100101)
-│   ├── 05_eicar_drop.ps1
-│   ├── 06_encoded_powershell.ps1
-│   ├── 07_scheduled_task_persistence.ps1
-│   ├── 08_crontab_fim_persistence.sh
-│   ├── 09_local_account_creation.ps1
-│   ├── 10_registry_run_key.ps1
-│   ├── 11a_c2_beacon_powershell.ps1       # Original blocked test (case study)
-│   ├── 11b_certutil_download.ps1          # Replacement LOLBin transfer (T1105)
-│   └── 12_smb_lateral_movement.sh
-├── setup-and-lab-architecture/            # Topology, specs, setup scripts & custom XML rules
-│   ├── architecture.md
-│   ├── local_rules.xml
-│   ├── wazuh-server.sh
-│   ├── windows-agent.ps1
-│   └── kali-agent.sh
-├── report/                                # Executive SOC report (1 proof image per attack)
-│   └── report.md
-└── screenshots/                           # Full evidence archive (39 PNG screenshots)
+└── screenshots/                           # Evidence archive (42 PNG screenshots)
 ```
-
----
 
 ## Quick Links
 
-- **[Full SOC Detection Report](report/report.md)** — Attack matrix, commands, impact-if-undetected analysis, single proof per attack, Attack 11a troubleshooting case study, and cleanup checklist
-- **[Setup & Lab Architecture](setup-and-lab-architecture/architecture.md)** — Mermaid network diagram, VM inventory, telemetry pipeline, and custom rules summary
-- **[Custom Wazuh Rules](setup-and-lab-architecture/local_rules.xml)** — Reference XML definitions for Rules `100100`–`100110`
-- **[Attack Scripts](attacks/)** — All 12 simulated attack playbooks (lab-only)
-- **[Screenshots Archive](screenshots/)** — Complete collection of 39 dashboard, terminal, and endpoint screenshots
-
----
-
-## Detection Coverage Snapshot
-
-| Phase | Attacks Covered | Detected | Coverage |
-| :--- | :--- | :---: | :---: |
-| **Phase 1 Baseline** | Attacks 1–5 (SSH, Nmap, RDP, Mimikatz, EICAR) | 3 / 5 | 60.0% |
-| **Phase 2 + Remediation** | Attack 4 Remediated + Attacks 6–12 (incl. 11b) | **11 / 12** | **91.7%** |
-
-- **Remediated in Phase 2:** Attack 4 (Mimikatz / `T1003`) upgraded from generic Event `4688` noise (`67027`) to Level `12` alerts via custom Rules `100100` (Sysmon) and `100101` (Event `4688`).
-- **Remaining Gap:** Attack 2 (Nmap SYN scan / `T1046`) — classic host-based SIEM blind spot requiring a network IDS sensor (e.g., Suricata).
-- **Troubleshooting Highlight:** Attack 11a (`T1071.001`) exposed a Sysmon Event ID `3` `rule: null` decoding gap in `archives.json`; pivoted to LOLBin `certutil.exe` (`T1105`, Rule `100109`).
+- **[Full SOC Report (Phase 1–3)](report/report.md)** — Host + network matrix, Suricata verification, incident walkthrough, triage tiers, and limitations
+- **[Architecture & Telemetry](setup-and-lab-architecture/architecture.md)** — Mermaid diagram & config details
+- **[Custom Wazuh Rules](setup-and-lab-architecture/local_rules.xml)** · **[Suricata Rules](setup-and-lab-architecture/suricata-local.rules)**
+- **[Attack Scripts](attacks/)** · **[Screenshots (42 PNGs)](screenshots/)**
 
 ---
 
 ## Disclaimer
 
-> All activity documented in this repository was conducted strictly in an **isolated, private virtual lab** against systems owned by the author. **No external systems were targeted.** Scripts are published solely for educational and defensive engineering purposes.
+> All tests were conducted strictly inside an **isolated, private virtual lab** on systems owned by the author. **No external systems were targeted.**
 
 **Author:** Jaswanth · **Last Updated:** December 2026
