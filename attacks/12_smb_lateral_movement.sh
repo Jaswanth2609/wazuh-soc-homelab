@@ -5,7 +5,7 @@
 #               T1135 (Network Share Discovery)
 # Source -> Target: kali-attacker (192.168.100.204) -> win10-victim (192.168.100.81)
 #
-# Custom Alert: Rule 100110 (Level 10 — if_sid 60122 / Event 4625, Logon Type 3)
+# Custom Alert: Rule 100110 (Level 10 — if_sid 60122 / any Event 4625, Logon Type 3; not SMB-specific)
 # ============================================================
 # WARNING: Run ONLY in an isolated lab environment you own.
 # ============================================================

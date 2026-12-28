@@ -22,7 +22,7 @@
 
 | Layer | Coverage | Highlights |
 | :--- | :---: | :--- |
-| **Host Telemetry** (Phase 1–2) | **11 / 12** (`91.7%`) | SSH/RDP brute force, Mimikatz (`100100`/`100101`), EICAR FIM, encoded PowerShell (`100103`), `schtasks` (`100104`), crontab FIM (`550`), local account (`100105`), Run-key Sysmon `13` (`100106`), `certutil` (`100109`), SMB `4625` (`100110`) |
+| **Host Telemetry** (Phase 1–2) | **11 / 12** (`91.7%`) — counts Attack 11 via replacement `certutil` (`11b`); HTTP beacon (`11a`) was missed on host | SSH/RDP brute force, Mimikatz (`100100`/`100101`), EICAR FIM, encoded PowerShell (`100103`), `schtasks` (`100104`), crontab FIM (`550`), local account (`100105`), Run-key Sysmon `13` (`100106`), `certutil` (`100109`), failed network logon `4625` Type `3` (`100110`) |
 | **Network IDS** (Phase 3) | **2 / 2** SIDs verified | Suricata `v8.0.9` `eve.json` → Rule `86601`: closes Attack 11a HTTP C2 beacon gap (`sid:1000002`) + adds Attack 12 SMB scan wire detection (`sid:1000001`) |
 
 ---

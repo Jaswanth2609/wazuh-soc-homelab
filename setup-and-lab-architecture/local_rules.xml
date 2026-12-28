@@ -4,9 +4,10 @@
   Validate:  sudo /var/ossec/bin/wazuh-analysisd -t
   Reload:    sudo systemctl restart wazuh-manager
 
-  NOTE: Rules below are documented to match the verified rule IDs,
-  parent SIDs/groups, severity levels, descriptions, and MITRE mappings
-  captured in Wazuh alerts.json and dashboard evidence during Phase 2.
+  TODO: Replace this file with a verbatim export of /var/ossec/etc/rules/local_rules.xml
+  from bercht-2009 (192.168.100.179). Current rules were documented from verified rule IDs,
+  parent SIDs/groups, severity levels, descriptions, and MITRE mappings captured in Wazuh
+  alerts.json and dashboard evidence during Phase 2.
 -->
 
 <group name="soc_homelab,windows,">
@@ -81,8 +82,10 @@
     </mitre>
   </rule>
 
-  <!-- Attack 12: Attempted SMB access / failed network logon (Event 4625, Type 3 — no successful logon observed) -->
-  <!-- Note: Description matches deployed rule text in Phase 2/3 alerts.json -->
+  <!-- Attack 12: Fires on ANY failed Windows network logon (Event 4625 / SID 60122, Logon Type 3).
+       It does NOT check SMB/port 445 or confirm lateral movement (RDP NLA, WinRM, RPC, etc. also match).
+       The <description> below preserves the wording shown in Phase 2 alerts (attack12-dashboard-rule-100110.png);
+       update it on bercht-2009 (e.g. "Failed Windows network logon (Type 3)") before re-exporting. -->
   <rule id="100110" level="10">
     <if_sid>60122</if_sid>
     <field name="win.eventdata.logonType">^3$</field>
